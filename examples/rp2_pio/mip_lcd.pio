@@ -1,0 +1,13 @@
+; mip_lcd.pio — Sharp memory LCD serial input (SCLK + SI), LSB first, for RP2040/RP2350.
+; MIT licence. SCS is a plain GPIO driven from C (see mip_lcd_rp2.c).
+;
+; Four SM cycles per bit: SI changes while SCLK is low, then SCLK is high for two cycles,
+; so run the SM at 4x the bit rate for a 50 % clock (the LS044Q7DH01 allows 1-2 MHz with
+; >= 200 ns high and low). Autopull 8 bits with a right shift sends each byte LSB first.
+; While the FIFO is empty the SM stalls on `out` with SCLK low.
+.program mip_lcd
+.side_set 1
+.wrap_target
+    out pins, 1         side 0 [1]
+    nop                 side 1 [1]
+.wrap
